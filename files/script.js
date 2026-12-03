@@ -1,8 +1,26 @@
 // ---------- Configuração ----------
+// ---------- Pix ----------
+const PIX = { chave:'56376288820', nome:'VINI CORTES', cidade:'ITARIRI' };
+const WHATSAPP = ''; // número do Vini com DDI e DDD, só dígitos. Ex.: '5513999999999'. Vazio = botão escondido.
+function campo(id, v){ return id + String(v.length).padStart(2,'0') + v; }
+function crc16(s){
+  let c = 0xFFFF;
+  for(let i=0;i<s.length;i++){ c ^= s.charCodeAt(i) << 8; for(let k=0;k<8;k++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF; }
+  return c.toString(16).toUpperCase().padStart(4,'0');
+}
+function gerarPix(valor){
+  const p = campo('00','01') + campo('01','11') +
+    campo('26', campo('00','br.gov.bcb.pix') + campo('01', PIX.chave)) +
+    campo('52','0000') + campo('53','986') + campo('54', valor.toFixed(2)) + campo('58','BR') +
+    campo('59', PIX.nome) + campo('60', PIX.cidade) + campo('62', campo('05','***')) + '6304';
+  return p + crc16(p);
+}
+
+
 const SERVICOS = [
-  {id:'corte',  nome:'Corte',           info:'R$ 35'},
-  {id:'barba',  nome:'Barba',           info:'R$ 25'},
-  {id:'combo',  nome:'Corte + barba',   info:'R$ 55'}
+  {id:'corte',  nome:'Corte',           info:'R$ 35', preco:35},
+  {id:'barba',  nome:'Barba',           info:'R$ 25', preco:25},
+  {id:'combo',  nome:'Corte + barba',   info:'R$ 55', preco:55}
 ];
 const HORARIOS = ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00']; // de 1 em 1 hora
 const MESES_A_FRENTE = 6;          // até quantos meses à frente dá para agendar
@@ -114,7 +132,7 @@ function renderMeus(){
     const s = SERVICOS.find(x=>x.id===a.servico);
     return `<div class="item"><div><b>${fmtLonga(a.dia)} às ${a.hora}</b>
       <small>${s?s.nome:''} · ${a.nome.replace(/</g,'&lt;')}</small></div>
-      <button class="link" data-cancelar="${a.id}">Cancelar</button></div>`;
+      <span class="aguarda">Aguardando confirmação</span> <button class="link" data-cancelar="${a.id}">Cancelar</button></div>`;
   }).join('');
 }
 
@@ -133,17 +151,50 @@ $('slots').addEventListener('click', e => {
   const b = e.target.closest('.slot'); if(!b || b.disabled) return;
   horaSel = b.dataset.hora; renderHorarios();
 });
-$('meus').addEventListener('click', e => {
-  const b = e.target.closest('[data-cancelar]'); if(!b) return;
-  salvar(agendamentos.filter(a => String(a.id) !== b.dataset.cancelar));
-  agendamentos = carregar(); renderCalendario(); renderHorarios(); renderMeus(); aviso('Agendamento cancelado.');
-});
 $('tel').addEventListener('input', e => {
   let n = e.target.value.replace(/\D/g,'').slice(0,11);
   if(n.length>6) n = `(${n.slice(0,2)}) ${n.slice(2,n.length>10?7:6)}-${n.slice(n.length>10?7:6)}`;
   else if(n.length>2) n = `(${n.slice(0,2)}) ${n.slice(2)}`;
   e.target.value = n;
 });
+// ---------- Pagamento Pix ----------
+let pagto = null;
+function abrirPagamento(info){
+  const s = SERVICOS.find(x => x.id === info.servico);
+  pagto = info;
+  const code = gerarPix(s.preco);
+  $('pixCode').value = code;
+  $('pagValor').textContent = 'R$ ' + s.preco.toFixed(2).replace('.', ',');
+  try { const qr = qrcode(0,'M'); qr.addData(code); qr.make(); $('qrImg').src = qr.createDataURL(6,4); $('qrImg').hidden = false; }
+  catch(e){ $('qrImg').hidden = true; } // sem internet para a biblioteca: fica só o copia e cola
+  if(WHATSAPP){
+    const msg = `Olá, Vini! Paguei o Pix de ${s.nome} (R$ ${s.preco}) para ${fmtLonga(info.dia)} às ${info.hora}. Nome: ${info.nome}.`;
+    $('wpp').href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(msg); $('wpp').hidden = false;
+  }
+  $('pagamento').hidden = false;
+  $('pagamento').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function fecharPagamento(){ pagto = null; $('pagamento').hidden = true; }
+$('copiar').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('pixCode').value); } catch(e){ $('pixCode').select(); document.execCommand('copy'); }
+  aviso('Código Pix copiado!');
+});
+$('cancelarPag').addEventListener('click', fecharPagamento);
+$('jaPaguei').addEventListener('click', () => {
+  if(!pagto) return;
+  agendamentos = carregar();
+  if(ocupado(pagto.dia, pagto.hora)){ fecharPagamento(); $('err').textContent = 'Esse horário acabou de ser reservado. Escolha outro.'; return renderHorarios(); }
+  agendamentos.push({id:Date.now(), ...pagto}); salvar(agendamentos);
+  const p = pagto; fecharPagamento(); horaSel = null;
+  renderCalendario(); renderHorarios(); renderMeus();
+  aviso('Pedido enviado: ' + fmtLonga(p.dia) + ' às ' + p.hora + '. O Vini confirma o seu Pix.');
+});
+$('meus').addEventListener('click', e => {
+  const b = e.target.closest('[data-cancelar]'); if(!b) return;
+  salvar(agendamentos.filter(a => String(a.id) !== b.dataset.cancelar));
+  agendamentos = carregar(); renderCalendario(); renderHorarios(); renderMeus(); aviso('Agendamento cancelado.');
+});
+
 $('confirmar').addEventListener('click', () => {
   const nome = $('nome').value.trim(), tel = $('tel').value.trim();
   const erro = m => { $('err').textContent = m; };
@@ -154,11 +205,7 @@ $('confirmar').addEventListener('click', () => {
   if(tel.replace(/\D/g,'').length < 10) return erro('Digite um WhatsApp com DDD.');
   if(ocupado(diaSel,horaSel)) return erro('Esse horário acabou de ser reservado. Escolha outro.');
   erro('');
-  agendamentos = carregar();
-  agendamentos.push({id:Date.now(), dia:diaSel, hora:horaSel, servico:servicoSel, nome, tel});
-  salvar(agendamentos);
-  const msg = 'Agendado para ' + fmtLonga(diaSel) + ' às ' + horaSel + '.';
-  horaSel = null; renderCalendario(); renderHorarios(); renderMeus(); aviso(msg);
+  abrirPagamento({dia:diaSel, hora:horaSel, servico:servicoSel, nome, tel});
 });
 
 let t;

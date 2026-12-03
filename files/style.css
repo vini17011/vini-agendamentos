@@ -85,3 +85,12 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 20px 30px
 .chip.c-ag{border-radius:50%;background:var(--ok);border-color:var(--ok);width:11px;height:11px;margin:0 2.5px}
 @media (max-width:420px){.cal-grid{gap:5px}.cal-day{min-height:56px;font-size:1.35rem}.cal-day small{font-size:.5rem}}
 @media (prefers-reduced-motion:reduce){.cal-day{transition:none}.cal-day:hover:not(:disabled),.cal-day[aria-pressed="true"]{transform:none}}
+
+.pix{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.pix img{background:#fff;padding:8px;border-radius:10px;border:1px solid var(--line);max-width:100%;height:auto}
+.pixinfo{flex:1 1 220px;display:grid;gap:8px}
+.pixinfo input{font:inherit;font-size:.8rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+.pago{color:var(--ok);font-weight:700;white-space:nowrap}
+.btn.ok{background:var(--ok)}
+.wpp{text-align:center;color:var(--ok);font-weight:700;padding:10px;border:1.5px solid var(--ok);border-radius:8px;text-decoration:none}
+.aguarda{color:var(--blue);font-size:.85rem;font-weight:700}

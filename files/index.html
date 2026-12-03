@@ -49,8 +49,25 @@
     <h2>Seus dados</h2>
     <div class="field"><label for="nome">Nome</label><input id="nome" autocomplete="name" placeholder="Seu nome"></div>
     <div class="field"><label for="tel">WhatsApp</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999"></div>
-    <button class="btn" id="confirmar">Confirmar agendamento</button>
+    <button class="btn" id="confirmar">Ir para o pagamento (Pix)</button>
     <p class="err" id="err" role="alert"></p>
+  </section>
+
+  <section id="pagamento" hidden>
+    <h2>Pague com Pix</h2>
+    <p class="hint">Valor: <b id="pagValor"></b> · Pagar para: <b>Vini Cortes</b></p>
+    <div class="pix">
+      <img id="qrImg" alt="QR Code do Pix" width="220" height="220">
+      <div class="pixinfo">
+        <label for="pixCode">Pix copia e cola</label>
+        <input id="pixCode" readonly>
+        <button class="btn" id="copiar" type="button">Copiar código</button>
+        <button class="btn ok" id="jaPaguei" type="button">Já fiz o pagamento</button>
+        <a class="wpp" id="wpp" href="#" target="_blank" rel="noopener" hidden>Enviar comprovante no WhatsApp</a>
+        <button class="link" id="cancelarPag" type="button">Cancelar</button>
+      </div>
+    </div>
+    <p class="hint">Abra o app do seu banco, escolha Pix, leia o QR Code ou cole o código. Depois toque em "Já fiz o pagamento".</p>
   </section>
 
   <section>
@@ -61,6 +78,7 @@
 <footer>Vini Cortes · Segunda a sábado, das 9h às 18h</footer>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
