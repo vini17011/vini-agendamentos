@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vini Cortes – Agende seu horário</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="pole" aria-hidden="true"></div>
+<header>
+  <h1>Vini Cortes</h1>
+  <p>Escolha o dia, o horário e pronto. Atendemos de segunda a sábado, com horários de hora em hora.</p>
+</header>
+
+<main>
+  <section>
+    <h2>Serviço</h2>
+    <div class="svc" id="svc"></div>
+  </section>
+
+  <section>
+    <h2>Dia</h2>
+    <div class="cal-head">
+      <button type="button" class="nav" id="prev" aria-label="Mês anterior">‹</button>
+      <strong id="mesTitulo" aria-live="polite"></strong>
+      <button type="button" class="nav" id="next" aria-label="Próximo mês">›</button>
+    </div>
+    <div class="cal-grid cal-wd" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+    <div class="cal-grid" id="cal" role="group" aria-label="Escolha o dia"></div>
+    <ul class="legenda" aria-label="Legenda do calendário">
+      <li><span class="chip c-hoje"></span>Hoje</li>
+      <li><span class="chip c-sel"></span>Selecionado</li>
+      <li><span class="chip c-fer"></span>Feriado</li>
+      <li><span class="chip c-pas"></span>Já passou</li>
+      <li><span class="chip c-ag"></span>Você tem horário</li>
+    </ul>
+    <p class="hint" style="margin-top:10px">Domingos e feriados não têm atendimento.</p>
+  </section>
+
+  <section>
+    <h2>Horário</h2>
+    <p class="hint" id="slotHint">Escolha um dia para ver os horários.</p>
+    <div class="slots" id="slots" role="group" aria-label="Escolha o horário"></div>
+  </section>
+
+  <section>
+    <h2>Seus dados</h2>
+    <div class="field"><label for="nome">Nome</label><input id="nome" autocomplete="name" placeholder="Seu nome"></div>
+    <div class="field"><label for="tel">WhatsApp</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999"></div>
+    <button class="btn" id="confirmar">Confirmar agendamento</button>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+
+  <section>
+    <h2>Meus agendamentos</h2>
+    <div id="meus"></div>
+  </section>
+</main>
+<footer>Vini Cortes · Segunda a sábado, das 9h às 18h</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
